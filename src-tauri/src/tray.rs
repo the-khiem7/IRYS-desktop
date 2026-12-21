@@ -32,7 +32,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
     let mut builder = TrayIconBuilder::with_id(TRAY_ID)
         .tooltip("IRYS")
         .menu(&menu)
-        .show_menu_on_left_click(false)
+        .show_menu_on_left_click(cfg!(target_os = "macos"))
         .on_menu_event(on_menu_event)
         .on_tray_icon_event(on_tray_icon_event);
 
@@ -81,7 +81,10 @@ fn on_menu_event(app: &AppHandle, event: MenuEvent) {
 }
 
 fn on_tray_icon_event(tray: &TrayIcon, event: TrayIconEvent) {
-    // Left click opens settings; right click is left to the menu.
+    // On macOS the menu bar owns the click, including the Settings command.
+    if cfg!(target_os = "macos") {
+        return;
+    }
     if let TrayIconEvent::Click {
         button: MouseButton::Left,
         button_state: MouseButtonState::Up,

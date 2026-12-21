@@ -99,7 +99,7 @@ Both windows are declared in `tauri.conf.json` and created **hidden at startup**
 
 ## OS boundary - `platform/`
 
-Two functions, `#[cfg]`-split, are the entire OS surface. **All `unsafe` in the project lives in `platform/win.rs`**; `stub.rs` reports never-idle/never-fullscreen so macOS and Linux compile and behave as if both suppression rules were off.
+Rust selects two OS probes at compile time. Windows uses Win32. macOS uses CoreGraphics via `platform/macos.rs` and `probes.c`. Idle time comes from the combined session. Only when a break is due and deferral is enabled does the scheduler query visible window bounds. No screen pixels or keystrokes are collected. Other platforms use the never-idle, never-full-screen fallback.
 
 `idle_secs()` compares `GetLastInputInfo`'s 32-bit tick count against the low 32 bits of `GetTickCount64` with a wrapping subtraction - otherwise the ~49-day wrap surfaces as a multi-week idle time.
 

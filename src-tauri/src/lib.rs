@@ -43,6 +43,9 @@ pub fn run() {
             commands::quit,
         ])
         .setup(|app| {
+            #[cfg(target_os = "macos")]
+            app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+
             let handle = app.handle().clone();
 
             let settings = settings_store::load(&handle);

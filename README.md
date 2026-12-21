@@ -72,12 +72,12 @@ Irys does its counting in a compiled Rust core, not in a browser tab. Sitting in
 
 ### It reads the room
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/room-dark.webp"><img src="docs/readme/room.webp" alt="Every second, while the work interval counts down, Irys checks in this order. First: did the computer sleep or hibernate, seen as a gap of 90 seconds or more between checks? If yes, the interval restarts, so there is no stale reminder when you wake it. If no, second: are you away from the keyboard and mouse, idle for 1 minute or more (Windows only)? If yes, the interval resets because your eyes already rested. If no, third: is the countdown at zero with a full-screen app in front (Windows only)? If yes, the break waits and checks again after the snooze time, 5 minutes by default. If no, the countdown is at zero and the break starts. The away and full-screen checks each have a switch in Settings, both on by default." width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/room-dark.webp"><img src="docs/readme/room.webp" alt="Every second, while the work interval counts down, Irys checks in this order. First: did the computer sleep or hibernate, seen as a gap of 90 seconds or more between checks? If yes, the interval restarts, so there is no stale reminder when you wake it. If no, second: are you away from the keyboard and mouse, idle for 1 minute or more (Windows and macOS)? If yes, the interval resets because your eyes already rested. If no, third: is the countdown at zero with a full-screen app in front (Windows and macOS)? If yes, the break waits and checks again after the snooze time, 5 minutes by default. If no, the countdown is at zero and the break starts. The away and full-screen checks each have a switch in Settings, both on by default." width="100%"></picture>
 
 | When | What Irys does |
 |---|---|
-| **You are away.** You have not touched the keyboard (Windows) | Your eyes are already resting - so Irys quietly resets instead of reminding an empty chair |
-| **A full-screen app is in front.** A call, a presentation, or a game (Windows) | Irys holds the break rather than covering your screen, and delivers it after you are out |
+| **You are away.** You have not touched the keyboard (Windows and macOS) | Your eyes are already resting - so Irys quietly resets instead of reminding an empty chair |
+| **A full-screen app is in front.** A call, a presentation, or a game (Windows and macOS) | Irys holds the break rather than covering your screen, and delivers it after you are out |
 | **Your computer slept.** You shut your laptop over a break | You will not be greeted by a stale reminder on wake - the interval simply starts fresh |
 
 **Reminders that fit how you work**
@@ -112,6 +112,18 @@ The `-setup.exe` installs into your own user folder, so it works on a locked-dow
 
 Requirements: **Windows 10 or 11**. The Edge WebView2 runtime already ships with Windows.
 
+### macOS (experimental)
+
+On macOS 12 or later, choose the universal `.dmg` for Apple Silicon or Intel
+when available. Drag **IRYS** into **Applications**, then launch it from there.
+Click the eye in the menu bar to open Settings, pause, take a break or quit.
+Closing Settings keeps the routine running. Enable **Open at login** after
+moving the app to its permanent location.
+
+The build is ad hoc signed and has no Apple notarization. Gatekeeper may
+block it. Only approve an exception in Privacy & Security if you trust the
+download. Managed Macs may require administrator approval.
+
 ### Linux
 
 | File | How to use |
@@ -138,18 +150,19 @@ One more thing worth being explicit about. A full-screen window that is always o
 
 **Early releases (v0.1.x).** The scheduling core is covered by 43 automated tests, and every release is compiled and gated on clean CI runners (Windows + Linux) before it is published. That said, this is a young app: if something misbehaves, [open an issue](https://github.com/the-khiem7/IRYS-desktop/issues) and include what you were doing.
 
-**Windows and Linux** are supported. Away-detection and full-screen-detection are still Windows-only; on Linux those two toggles are safe no-ops. macOS is not shipped yet.
+**Windows and Linux** are supported. **macOS** support is experimental. On macOS, IRYS checks idle time and estimates full-screen use from the frontmost normal window’s bounds. On Linux, both checks remain inactive.
 
 ## For developers
 
 Irys is **Tauri 2 + Vue 3 + TypeScript**, and the interesting decision is this: **Rust owns the clock and all state; Vue only renders.** Browsers throttle timers in hidden and minimised windows, and Irys spends its whole life with no window shown - so a JavaScript timer would quietly drift and miss breaks, which is the one thing this app must not do. The schedule lives in a pure Rust state machine with no clock, no I/O and no Tauri types in it, which is why it can be tested exhaustively in milliseconds.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/arch-dark.webp"><img src="docs/readme/arch.webp" alt="The clock lives in Rust, not in a window. Your computer reports idle time and a full-screen check, both Windows only, into the Rust side. Inside Rust, a scheduler checks once a second using real elapsed time and feeds a state machine that has no clock, no I/O and no Tauri types; the state machine produces effects: the tray tooltip, windows and a notification. Rust sends the state to the Vue windows once a second, and the Vue windows, a settings window with pause, break now and preferences, and a break window with the ring, Skip, Snooze and Esc, send commands back to the scheduler. Vue only renders. The Vue side is shown as two window thumbnails." width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/arch-dark.webp"><img src="docs/readme/arch.webp" alt="The clock lives in Rust, not in a window. Your computer reports idle time and a full-screen check, on Windows and macOS, into the Rust side. Inside Rust, a scheduler checks once a second using real elapsed time and feeds a state machine that has no clock, no I/O and no Tauri types; the state machine produces effects: the tray tooltip, windows and a notification. Rust sends the state to the Vue windows once a second, and the Vue windows, a settings window with pause, break now and preferences, and a break window with the ring, Skip, Snooze and Esc, send commands back to the scheduler. Vue only renders. The Vue side is shown as two window thumbnails." width="100%"></picture>
 
 ```bash
 npm install
-npm run app             # native Tauri dev (Linux or Windows host)
+npm run app             # native Tauri dev (Linux, Windows or macOS host)
 npm run verify          # types, format, lint, and all 43 tests, in Docker
+npm run build:macos     # universal app + DMG (see macOS prerequisites below)
 npm run build:linux     # deb + AppImage (run on a Linux host)
 npm run build:windows   # cross-compile a Windows installer into ./out
 ```
@@ -161,3 +174,13 @@ npm run build:windows   # cross-compile a Windows installer into ./out
 **Irys is a reminder app, not a medical device.** It does not diagnose, treat, or give medical advice. If your eyes hurt, water, or your vision changes, please see an optometrist - no timer replaces that.
 
 </div>
+
+
+### Building on a Mac
+
+Install Xcode Command Line Tools, Node.js, Bun and Rust via rustup. Run
+`rustup target add aarch64-apple-darwin x86_64-apple-darwin`, then
+`bun install --frozen-lockfile` and `npm run build:macos`. Find the DMG under
+`src-tauri/target/universal-apple-darwin/release/bundle/dmg/`.
+Transparent reminders use Tauri’s macOS private API feature, so this build
+is intended for direct distribution outside the Mac App Store.
