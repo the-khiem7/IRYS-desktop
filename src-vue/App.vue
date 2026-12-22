@@ -631,7 +631,7 @@ onUnmounted(() => {
 }
 .rule-step {
   display: grid;
-  align-content: center;
+  align-content: start;
   gap: 1px;
   min-height: 88px;
   padding: 12px;
