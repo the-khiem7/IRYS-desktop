@@ -9,12 +9,12 @@
  */
 
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-
 import AnimatedEye from '@/components/AnimatedEye.vue'
 import { useSettings } from '@/composables/useSettings'
 import { useTimer } from '@/composables/useTimer'
 import { breakNow, quit, togglePause } from '@/lib/ipc'
 import { type BreakStyle, fmtMmss } from '@/lib/types'
+import { version } from '../package.json'
 
 type Appearance = 'light' | 'dark'
 
@@ -51,7 +51,7 @@ const statusValue = computed(() => {
 const statusDescription = computed(() =>
   paused.value
     ? 'Your routine is paused. Resume whenever you are ready.'
-    : 'Your routine is running quietly in the system tray.',
+    : 'Your routine is running quietly in the background.',
 )
 
 function num(event: Event, fallback: number): number {
@@ -133,7 +133,7 @@ onUnmounted(() => {
           <span aria-hidden="true">{{ item[1] }}</span>{{ item[2] }}
         </button>
 
-        <p class="sidebar-foot">IRYS 0.1.2<br>Your preferences stay on this device.</p>
+        <p class="sidebar-foot">IRYS {{ version }}<br>Your preferences stay on this device.</p>
       </aside>
 
       <main class="settings-content">
@@ -357,27 +357,27 @@ onUnmounted(() => {
             <div class="section-heading">
               <div>
                 <h2>System</h2>
-                <p>How IRYS fits into Windows.</p>
+                <p>Startup and app information.</p>
               </div>
             </div>
             <article class="settings-card">
               <div class="setting-row">
                 <div>
-                  <h3>Start with Windows</h3>
+                  <h3>Open at login</h3>
                   <p>Start your routine when you sign in. No administrator access is needed.</p>
                 </div>
                 <input
                   class="switch"
                   type="checkbox"
                   :checked="settings.autostart"
-                  aria-label="Start with Windows"
+                  aria-label="Open at login"
                   @change="update({ autostart: !settings.autostart })"
                 >
               </div>
               <div class="setting-row">
                 <div>
                   <h3>About IRYS</h3>
-                  <p>Version 0.1.2 · Your settings are saved automatically.</p>
+                  <p>Version {{ version }} · Your settings are saved automatically.</p>
                 </div>
                 <button class="secondary" type="button" @click="quit()">Quit IRYS</button>
               </div>

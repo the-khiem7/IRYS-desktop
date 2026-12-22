@@ -156,3 +156,9 @@ jobs:
             src-tauri/target/release/bundle/deb/*.deb
             src-tauri/target/release/bundle/appimage/*.AppImage
           if-no-files-found: error
+
+  bundle-macos:
+    needs: frontend
+    uses: ./.github/workflows/macos.yml
+    with:
+      ref: ${{ github.sha }}

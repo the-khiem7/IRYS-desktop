@@ -73,9 +73,19 @@ pub fn spawn(app: AppHandle) {
                 .unwrap_or(1);
             last = now;
 
+            // WindowServer enumeration is only useful when a break is due.
+            // Release the lock before querying the OS or dispatching effects.
+            let check_fullscreen = {
+                let state = app.state::<AppState>();
+                let machine = state.machine();
+                let snapshot = machine.snapshot();
+                snapshot.phase == crate::core::PhaseKind::Work
+                    && snapshot.remaining_secs <= elapsed
+                    && machine.settings().defer_on_fullscreen
+            };
             let env = Env {
                 idle_secs: platform::idle_secs(),
-                fullscreen_active: platform::fullscreen_active(),
+                fullscreen_active: check_fullscreen && platform::fullscreen_active(),
             };
 
             dispatch(&app, |machine| machine.tick(env, elapsed));

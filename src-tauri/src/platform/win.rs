@@ -1,6 +1,6 @@
 //! Windows implementations of the two OS probes.
 //!
-//! All `unsafe` in this project is confined to this file. Each block is a plain
+//! All Windows-specific `unsafe` is confined to this file. Each block is a plain
 //! query with no ownership transfer: every out-parameter is a fully initialised
 //! local that Rust owns, and nothing here allocates or frees.
 
