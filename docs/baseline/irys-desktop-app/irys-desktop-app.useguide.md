@@ -69,7 +69,7 @@ Clamped in `core::Settings::sanitized()`. Out-of-range input is corrected, not r
 | | Docker (local) | Windows CI |
 |---|---|---|
 | `vue-tsc`, `vite build` | ✅ | ✅ |
-| `cargo fmt`, `clippy`, 43 tests | ✅ seconds | ✅ minutes |
+| `cargo fmt`, `clippy`, 44 tests | ✅ seconds | ✅ minutes |
 | NSIS installer | ✅ via `cargo-xwin` | ✅ |
 | `platform/win.rs` | ❌ cfg-gated out | ✅ only here |
 | MSI | ❌ WiX is Windows-only | ✅ |
@@ -78,7 +78,7 @@ Clamped in `core::Settings::sanitized()`. Out-of-range input is corrected, not r
 ### Verify locally in Docker (the fast loop - prefer this)
 
 ```bash
-npm run verify                  # vue-tsc, vite build, cargo fmt, clippy, 43 tests
+npm run verify                  # vue-tsc, vite build, cargo fmt, clippy, 44 tests
 npm run build:windows           # NSIS installer into ./out - dev profile, fast
 npm run build:windows:release   # optimised, same as what ships
 npm run shell                   # bash inside the container
@@ -192,6 +192,17 @@ Set the work interval to 1 minute first, and have `Ctrl+Shift+Esc` ready.
 1. **Linux desktop runtime** - install a published `.deb` or AppImage, then verify tray, break and dismissal on a Linux desktop.
 2. **MSI installation** - the per-user NSIS installer works; the MSI has not been installed manually.
 3. **Optional operating checks** - inspect the `HKCU\...\Run` add/remove lifecycle and idle CPU if needed.
+
+### Windows multi-monitor checklist
+
+**Pending runtime verification.** Use a build containing the multi-monitor change. Record the build revision, Windows version, resolution, scale and arrangement of each display.
+
+1. Select **Extend** in Windows, choose Overlay in IRYS and start a break. Repeat with the pointer on each display. Check full coverage to every edge, a shared countdown and no duplicate chime.
+2. Move the external display to the left of the primary display, then above it. Repeat with different resolutions and scale factors, such as 100% and 150%. Check for gaps, clipping and overlap.
+3. In separate breaks, try Escape without clicking, Skip and Snooze from a secondary window, closing a reminder, and natural expiry. All overlays should disappear together. Confirm Snooze defers the next reminder. Also skip immediately on first use to check for late windows.
+4. Switch to Corner mode. Expect one toast on the pointer display and no full-screen overlays.
+5. Disconnect and reconnect the external display between breaks. Verify coverage on the next break. In Duplicate mode, check for a single reminder per mirrored desktop.
+6. If a display changes during a break, record whether the remaining reminder stays dismissible. IRYS enumerates displays at break start. Live rearrangement is unverified.
 
 ## Conventions to keep
 

@@ -19,6 +19,8 @@ Stack: **Tauri 2 + Vue 3 + TypeScript + Vite**. Rust owns all timing and state; 
 
 ## Current truth
 
+**Multi-monitor breaks are implemented and await Windows runtime verification.** At the start of an Overlay break, IRYS targets every distinct desktop display, including external monitors. All reminders share one Rust countdown. Skip or Snooze on any display applies to the entire break. Corner mode still shows one toast near the pointer. The Windows v0.1.2 observations below cover the earlier single-window reminder.
+
 All eight planned phases are **implemented and committed** - 2,689 lines of Rust across 11 files, 1,510 lines of Vue/TS across 13 files, 43 `#[test]` cases in the core.
 
 **The Rust now compiles and its tests pass.** A Docker Linux toolchain closed the gap that local policy created (see `useguide`). What that changed:

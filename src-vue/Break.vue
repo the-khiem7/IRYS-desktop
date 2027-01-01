@@ -1,5 +1,7 @@
 <script setup lang="ts">
 /** Dark-only break reminder. Rust decides whether the window is an overlay or toast. */
+import { isTauri } from '@tauri-apps/api/core'
+import { getCurrentWindow } from '@tauri-apps/api/window'
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 
 import AnimatedEye from '@/components/AnimatedEye.vue'
@@ -7,6 +9,7 @@ import CountdownRing from '@/components/CountdownRing.vue'
 import { useTimer } from '@/composables/useTimer'
 import { skipBreak, snoozeBreak } from '@/lib/ipc'
 
+const ownsChime = !isTauri() || getCurrentWindow().label === 'break'
 const { snapshot } = useTimer()
 const isOverlay = computed(() => snapshot.value?.style !== 'toast')
 const secondsLeft = computed(() => snapshot.value?.remainingSecs ?? 0)
@@ -45,7 +48,7 @@ function playChime() {
 watch(
   () => snapshot.value?.phase,
   (phase, previous) => {
-    if (phase === 'break' && previous !== 'break' && snapshot.value?.chime) playChime()
+    if (ownsChime && phase === 'break' && previous !== 'break' && snapshot.value?.chime) playChime()
   },
 )
 
