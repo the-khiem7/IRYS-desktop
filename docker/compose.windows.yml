@@ -1,0 +1,28 @@
+# Separate from the build toolchain so "down" never stops a build.
+name: irys-windows-test
+services:
+  windows:
+    image: docker.io/dockurr/windows:6.06
+    platform: linux/amd64
+    environment:
+      VERSION: "11"
+      USERNAME: IrysTest
+      RAM_SIZE: "8G"
+      CPU_CORES: "4"
+      DISK_SIZE: "64G"
+    env_file:
+      - path: ../.windows-vm/guest.env
+        required: false # status and down also work before first boot
+    devices:
+      - /dev/kvm
+      - /dev/net/tun
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "127.0.0.1:8006:8006"
+    volumes:
+      - system:/storage
+      - ../.windows-vm/share:/shared:ro
+    stop_grace_period: 2m
+volumes:
+  system:

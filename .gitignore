@@ -21,3 +21,6 @@ icon-source.png
 
 # installers cross-compiled by docker/build-windows.sh
 out/
+
+# Local Windows test guest credentials and staged installers
+/.windows-vm/

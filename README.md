@@ -154,6 +154,8 @@ One more thing worth being explicit about. A full-screen window that is always o
 
 ## For developers
 
+For Windows runtime testing on Linux, see the [Windows 11 VM and virtual monitor guide](docker/windows/README.md).
+
 Irys is **Tauri 2 + Vue 3 + TypeScript**, and the interesting decision is this: **Rust owns the clock and all state; Vue only renders.** Browsers throttle timers in hidden and minimised windows, and Irys spends its whole life with no window shown - so a JavaScript timer would quietly drift and miss breaks, which is the one thing this app must not do. The schedule lives in a pure Rust state machine with no clock, no I/O and no Tauri types in it, which is why it can be tested exhaustively in milliseconds.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/arch-dark.webp"><img src="docs/readme/arch.webp" alt="The clock lives in Rust, not in a window. Your computer reports idle time and a full-screen check, on Windows and macOS, into the Rust side. Inside Rust, a scheduler checks once a second using real elapsed time and feeds a state machine that has no clock, no I/O and no Tauri types; the state machine produces effects: the tray tooltip, windows and a notification. Rust sends the state to the Vue windows once a second, and the Vue windows, a settings window with pause, break now and preferences, and a break window with the ring, Skip, Snooze and Esc, send commands back to the scheduler. Vue only renders. The Vue side is shown as two window thumbnails." width="100%"></picture>
