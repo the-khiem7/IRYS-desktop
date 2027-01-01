@@ -8,3 +8,6 @@ src-tauri/gen
 docs
 *.md
 icon-source.png
+
+# Windows guest credentials and installer staging
+.windows-vm
