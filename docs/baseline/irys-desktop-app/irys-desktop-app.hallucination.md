@@ -53,7 +53,7 @@ Everything now compiles, all tests pass, and the app has been installed and run.
 
 4. ~~**Does `SystemTime`-based sleep detection behave on real hardware?**~~ **RESOLVED:** the user passed the v0.1.2 sleep/wake desktop check; no stale break was reported.
 
-5. **Does the overlay land on the right monitor?** Depends on open question in roadmap item 3 resolving in favour of the cursor-following path.
+5. **Does each display get a full overlay on Windows?** The Rust test covers negative coordinates and duplicate origins. Mixed DPI, native focus, simultaneous dismissal and display changes still need the multi-monitor checks in the use guide.
 
 6. ~~**Do the README's Escape/Skip/Snooze promises have manual evidence?**~~ **RESOLVED:** the user exercised all three on v0.1.2.
 
@@ -70,7 +70,7 @@ Everything now compiles, all tests pass, and the app has been installed and run.
 | Plugin work location | **All in Rust; no JS plugin packages** | Deviation from plan, strictly tighter. Frontend then needs zero plugin permissions, so the always-on-top break window has no path to store, filesystem, shell or network. |
 | `Effect::Chime` | **Dropped from the effect enum** | The break window plays the chime on the phase change it observes, removing a race where the event could arrive before the window finished loading. |
 | `prewarn` setting | **Added to `Settings`** | The plan listed a heads-up notification under plugins but omitted it from the settings shape. |
-| Multi-monitor overlay | **Out of scope** | User picked Overlay + Toast, not the all-monitors variant. `windows_mgr.rs` is built around show-on-a-monitor, so an `overlayAllMonitors` toggle later is contained. |
+| Multi-monitor overlay | **Implemented, Windows runtime verification pending** | Overlay covers distinct display origins at break start. Corner mode uses one window. Only the base window requests focus and plays the optional chime. |
 | TypeScript version | **Pinned `~5.9`, not latest `7.x`** | 7.x is the native rewrite; `vue-tsc` 3.x is validated against the TS 5 compiler API. |
 | Vite minifier | **`minify: true`, not `'esbuild'`** | Verified failure: Vite 8 builds on rolldown and does not ship esbuild, so naming it fails to resolve. |
 | `windows` crate version | **Pinned `0.61`** | Matches Tauri's own dependency so cargo shares one compiled copy. |

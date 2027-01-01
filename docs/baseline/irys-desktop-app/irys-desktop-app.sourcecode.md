@@ -88,12 +88,17 @@ panic, because a panic that killed the scheduler would present to the user as "b
 
 ## Windows - `windows_mgr.rs`
 
-Both windows are declared in `tauri.conf.json` and created **hidden at startup**, not on demand: creating a webview takes long enough to flash white, which is a bad look for something that appears over your work.
+Tauri creates two hidden windows from `tauri.conf.json` at startup. Rust creates additional overlay windows on demand.
 
 | Window | Config | Lifecycle |
 |---|---|---|
 | `settings` (`index.html`) | decorated, `visible: false` | Tray opens it. `CloseRequested` → `prevent_close()` + `hide()`. |
 | `break` (`break.html`) | frameless, `alwaysOnTop`, `skipTaskbar`, `transparent`, `shadow: false`, `visible: false` | Resized/positioned per break, then shown. Closing it is treated as a Skip. |
+| `break-overlay-*` (`break.html`) | Copies the hidden `break` configuration with a unique label | Created off the main thread on first use, then hidden and reused. Closing any overlay skips the shared break. |
+
+At break start, `target_monitor` selects the display under the pointer, falling back to the primary display. Corner mode uses only `break`. For Overlay, the base window requests focus and `extra_outputs` selects one additional window per distinct remaining desktop origin. Each overlay uses its display’s physical position and pixel size, including negative coordinates. If enumeration fails, the base reminder remains available.
+
+`capabilities/break.json` grants both label patterns the same event listen and unlisten permissions. Each instance of `Break.vue` reads the Rust snapshot and listens for `irys://tick`. Only `break` attempts the optional chime. Hiding a break invalidates pending window creation so a late callback cannot show a dismissed reminder.
 
 `RunEvent::ExitRequested` is prevented **only when `code: None`**, so the default "last window closed means exit" cannot kill a tray app, while an explicit `app.exit(0)` from Quit still works.
 
@@ -133,7 +138,7 @@ flowchart TD
     SRC["source tree on the host"]
 
     subgraph DOCKER["docker/ - Linux container, the dev loop"]
-        VERIFY["verify.sh<br/>vue-tsc · vite build<br/>fmt · clippy · 43 tests"]
+        VERIFY["verify.sh<br/>vue-tsc · vite build<br/>fmt · clippy · 44 tests"]
         XWIN["build-windows.sh<br/>cargo-xwin + lld-link<br/>-> NSIS installer"]
     end
 

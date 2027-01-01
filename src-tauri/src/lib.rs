@@ -64,7 +64,7 @@ pub fn run() {
                 api.prevent_close();
                 let _ = window.hide();
 
-                if window.label() == windows_mgr::BREAK {
+                if windows_mgr::is_break(window.label()) {
                     scheduler::dispatch(window.app_handle(), |machine| machine.skip());
                 }
             }

@@ -33,6 +33,7 @@ code_ref: "f0b78f0"
 | 13 | Manual runtime verification | **verified on Windows v0.1.2** | - | User confirmed Phase 15 navigation, stored light/dark appearance, full-screen/Corner reminder, Escape/Skip/Snooze, idle/fullscreen suppression, sleep/wake and no-terminal GUI startup. |
 | 14 | Linux packages in CI/release | **artifacts published, desktop runtime unverified** | `2f91859`, `ccf4340` | `ci.yml` adds `bundle-linux` on `ubuntu-22.04`; `release.yml` adds `build-linux` and uploads `.deb` + AppImage assets. `v0.1.2`'s GitHub release now carries both as real uploaded assets (`IRYS_0.1.2_amd64.deb`, `IRYS_0.1.2_amd64.AppImage`), which narrows the gap from "does the pipeline exist" to "does the resulting install/tray/break behave" - still not inspected on a Linux desktop. |
 | 15 | WinUI 3 desktop UI refresh | **runtime verified on Windows v0.1.2** | `7bb879b` | Settings navigation and stored appearance, full-screen and Corner reminders, and escapability were user-verified. The temporary review briefs were intentionally removed in `f0b78f0`; Rust scheduling and IPC remain unchanged. |
+| 16 | Multi-monitor Overlay | **Implemented, Windows runtime verification pending** | — | One Rust countdown across displays. The placement test covers distinct origins, mirrored outputs and negative coordinates. |
 
 ## Dependencies
 
@@ -71,7 +72,8 @@ Windows desktop acceptance is complete for v0.1.2. The remaining boundaries are 
 1. **Linux desktop runtime** - install either published v0.1.2 Linux asset and verify launch, tray, break and dismissal on a real Linux desktop.
 2. **MSI installation** - only the per-user NSIS installer has direct installation evidence; the MSI remains uninstalled.
 3. **Optional operational checks** - inspect the autostart registry add/remove lifecycle and measure idle CPU if those release-quality metrics become required.
+4. **Windows multi-monitor acceptance** - run the multi-monitor checklist in the use guide against a build containing phase 16. Record the build revision, display layout, scale factors and results.
 
 Regression note: the Linux container does **not** compile `platform/win.rs`. Treat any change to that file as CI-verified only.
 
-UI implementation note: phase 15 is a visual/layout change, not permission or scheduler work. Preserve the existing Rust-owned state, IPC contract, two-window model, accessibility, reduced-motion support, and escapability while replacing the presentation.
+UI implementation note: phase 15 is a visual/layout change, not permission or scheduler work. Preserve the existing Rust-owned state, IPC contract, two startup windows, accessibility, reduced-motion support, and escapability while replacing the presentation.
